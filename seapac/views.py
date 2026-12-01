@@ -1090,9 +1090,9 @@ def new_subsystem_to_family(request, id, ano):
         subsystem_choice = request.POST.getlist("subsistemas")
 
         subsys_vinculados_ids = set(
-            FamilySubsystem.objects.filter(
-                family_renda=renda_ano
-            ).values_list("subsystem_id", flat=True)
+            FamilySubsystem.objects.filter(family_renda=renda_ano).values_list(
+                "subsystem_id", flat=True
+            )
         )
         subsys_selecionados_ids = set(map(int, subsystem_choice))
 
@@ -1102,7 +1102,7 @@ def new_subsystem_to_family(request, id, ano):
 
         FamilySubsystem.objects.filter(
             family_renda=renda_ano,
-            subsystem_id__in=subsys_vinculados_ids - subsys_selecionados_ids
+            subsystem_id__in=subsys_vinculados_ids - subsys_selecionados_ids,
         ).delete()
 
         return redirect("flow_list", id=family.id)
@@ -1122,7 +1122,7 @@ def new_subsystem_to_family(request, id, ano):
             "renda_ano": renda_ano,
             "subsystems": subsystems,
             "selected_ids": list(subsys_vinculados_ids),
-            "title": "Subsistemas"
+            "title": "Subsistemas",
         },
     )
 
