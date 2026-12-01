@@ -629,10 +629,6 @@ def delete_projects(request, pk):
 @group_required("TECNICOS")
 def list_tecs(request):
     tecs = Tecnico.objects.all().order_by('username')
-    query = request.GET.get("q")
-
-    if query:
-        tecs = tecs.filter(username=query)
 
     paginator = Paginator(tecs, 3)
     page_number = request.GET.get("page")
@@ -643,35 +639,6 @@ def list_tecs(request):
         "objeto": "técnicos",
     }
     return render(request, "seapac/tecnicos/tecnicos.html", context)
-
-
-@never_cache
-@login_required
-@group_required("TECNICOS")
-def create_tecs(request):
-    if request.method == "POST":
-        form = TechnicianForm(request.POST)
-        if form.is_valid():
-            tecs = form.save()
-            return redirect("list_tecs")
-
-    else:
-        form = TechnicianForm()
-
-    return render(
-        request,
-        "seapac/tecnicos/tecnicos_form.html",
-        {"form": form, "title": "Cadastrar Técnico"},
-    )
-
-@never_cache
-@login_required
-@group_required("TECNICOS")
-def detail_tecs(request, id):
-    tecs = get_object_or_404(Tecnico, id=id)
-    context = {"tecs": tecs}
-    return render(request, "seapac/tecnicos/tecnicos_detail.html", context)
-
 
 # --------------CRUD SUBSISTEMAS (COMPLETO)--------------
 

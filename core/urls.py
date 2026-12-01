@@ -85,8 +85,6 @@ urlpatterns = [
     path("lista-projetos/deletar/<int:pk>/", delete_projects, name="delete_projects"),
     # tecnicos
     path("lista-tecnicos/", list_tecs, name="list_tecs"),
-    path("lista-tecnicos/novo/", create_tecs, name="create_tecs"),
-    path("lista-tecnicos/detalhar/<int:pk>/", detail_tecs, name="detail_tecs"),
     path("listar_fluxos/", list_flows_agricultor, name="listar_fluxos"),
     # agricultores
     path("dashboard_agricultor/", dashboard_agricultores, name="dashboard_agricultor"),
