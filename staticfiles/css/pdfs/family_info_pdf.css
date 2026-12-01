@@ -67,6 +67,16 @@
 @page {
     size: A4;
     margin: 1.5cm;
+
+    @bottom-right {
+        content: "Página " counter(page);
+        font-size: 9pt;
+    }
+
+    @top-left {
+        content: element(cabecalho);
+        width: 180mm;
+    }
 }
 
 body {
