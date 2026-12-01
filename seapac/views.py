@@ -251,12 +251,8 @@ class ImportarDadosExcel(LoginRequiredMixin, GroupRequireMixin, View):
         campo_nome = verificarCampos(
             dataFrame, ["Nome Completo", "Nome", "Nome do Titular"]
         )
-        campo_contato = verificarCampos(
-            dataFrame, ["Telefone", "Celular", "Contato"]
-        )
-        campo_municipio = verificarCampos(
-            dataFrame, ["Município", "Municipio"]
-        )
+        campo_contato = verificarCampos(dataFrame, ["Telefone", "Celular", "Contato"])
+        campo_municipio = verificarCampos(dataFrame, ["Município", "Municipio"])
 
         grupo, _ = Group.objects.get_or_create(name="AGRICULTORES")
 
@@ -322,16 +318,17 @@ class ImportarDadosExcel(LoginRequiredMixin, GroupRequireMixin, View):
 
                     agricultor.groups.add(grupo)
 
-                    ws.append([
-                        familia.nome_titular,
-                        familia.contato,
-                        senha_temporaria,
-                    ])
+                    ws.append(
+                        [
+                            familia.nome_titular,
+                            familia.contato,
+                            senha_temporaria,
+                        ]
+                    )
 
         response = HttpResponse(
             content_type=(
-                "application/vnd.openxmlformats-officedocument."
-                "spreadsheetml.sheet"
+                "application/vnd.openxmlformats-officedocument." "spreadsheetml.sheet"
             )
         )
 
@@ -342,6 +339,7 @@ class ImportarDadosExcel(LoginRequiredMixin, GroupRequireMixin, View):
         wb.save(response)
 
         return response
+
 
 @never_cache
 @login_required
