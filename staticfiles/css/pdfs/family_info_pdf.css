@@ -75,6 +75,49 @@ body {
     color: #1e293b;
 }
 
+/* HEADER */
+
+header {
+  margin: 0;
+  padding: 0 0 40px;
+  color: #0f172a;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #ccc; padding-bottom: 4px;  
+  height: fit-content;
+  width: 180mm;
+
+  position: running(cabecalho);
+}
+
+header > div {
+  text-align: right;
+}
+
+#logo-seapac-pdf{
+  height: 120px;
+  max-height: 90%;
+}
+
+.meta-dados-pdf {
+  margin: 0;
+  text-decoration: none;
+  line-height: 18px;
+  font-size: 14px;
+}
+
+h1 { 
+  font-size: 24px; 
+  margin: 0 0 8px; 
+}
+
+h2 { 
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+
+}/*-----*/
+
 .card h5 {
     padding: 5px 10px;
     background-color: white;
