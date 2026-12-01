@@ -228,6 +228,7 @@ class ImportarDadosExcel(LoginRequiredMixin, GroupRequireMixin, View):
     def get(self, request):
         familia = Family.objects.all()
         form = ImportarPlanilha()
+
         return render(
             request,
             "seapac/familias/importardados.html",
@@ -235,94 +236,109 @@ class ImportarDadosExcel(LoginRequiredMixin, GroupRequireMixin, View):
         )
 
     def post(self, request):
-
         form = ImportarPlanilha(request.POST, request.FILES)
+
+        if not form.is_valid():
+            return render(
+                request,
+                "seapac/familias/importardados.html",
+                {"form": form},
+            )
+
+        arq = request.FILES["arquivo"]
+        dataFrame = pd.read_excel(arq)
+
+        campo_nome = verificarCampos(
+            dataFrame, ["Nome Completo", "Nome", "Nome do Titular"]
+        )
+        campo_contato = verificarCampos(dataFrame, ["Telefone", "Celular", "Contato"])
+        campo_municipio = verificarCampos(dataFrame, ["Município", "Municipio"])
+
+        grupo, _ = Group.objects.get_or_create(name="AGRICULTORES")
 
         wb = openpyxl.Workbook()
         ws = wb.active
-        ws.title = "Informações de login das famílias"
-
+        ws.title = "Credenciais"
         ws.append(["Nome do Titular", "Contato", "Senha"])
 
-        if form.is_valid():
-            arq = request.FILES["arquivo"]
-            dataFrame = pd.read_excel(arq)
+        indice_nome = dataFrame.columns.get_loc(campo_nome)
+        indice_contato = dataFrame.columns.get_loc(campo_contato)
+        indice_municipio = dataFrame.columns.get_loc(campo_municipio)
+        indice_comunidade = dataFrame.columns.get_loc("Comunidade")
 
-            campo_nome = verificarCampos(
-                dataFrame, ["Nome Completo", "Nome", "Nome do Titular"]
-            )
+        municipios_cache = {}
+        comunidades_cache = {}
 
-            campo_contato = verificarCampos(
-                dataFrame, ["Telefone", "Celular", "Contato"]
-            )
+        with transaction.atomic():
 
-            campo_municipio = verificarCampos(dataFrame, ["Município", "Municipio"])
+            for row in dataFrame.itertuples(index=False, name=None):
 
-            with transaction.atomic():
+                contato = normalizar_contato(row[indice_contato])
+                nome_municipio = str(row[indice_municipio]).strip()
+                nome_comunidade = str(row[indice_comunidade]).strip()
+                nome_titular = row[indice_nome]
 
-                municipios_cache = {}
-                comunidades_cache = {}
+                # Busca ou cria o município.
+                if nome_municipio not in municipios_cache:
+                    municipio, _ = Municipality.objects.get_or_create(
+                        nome=nome_municipio
+                    )
+                    municipios_cache[nome_municipio] = municipio
 
-                for _, row in dataFrame.iterrows():
+                municipio = municipios_cache[nome_municipio]
 
-                    contato = normalizar_contato(row[campo_contato])
-                    nome_municipio = str(row[campo_municipio]).strip()
+                chave_comunidade = (nome_comunidade, municipio.pk)
 
-                    if nome_municipio not in municipios_cache:
-                        municipio, _ = Municipality.objects.get_or_create(
-                            nome=nome_municipio
-                        )
-                        municipios_cache[nome_municipio] = municipio
-
-                    municipio = municipios_cache[nome_municipio]
-
-                    nome_comunidade = str(row["Comunidade"]).strip()
-                    chave_comunidade = (nome_comunidade, municipio.pk)
-
-                    if chave_comunidade not in comunidades_cache:
-                        comunidade, _ = Community.objects.get_or_create(
-                            nome_comunidade=nome_comunidade,
-                            municipio=municipio,
-                        )
-                        comunidades_cache[chave_comunidade] = comunidade
-
-                    comunidade = comunidades_cache[chave_comunidade]
-
-                    familia, created3 = Family.objects.get_or_create(
-                        nome_titular=row[campo_nome],
+                if chave_comunidade not in comunidades_cache:
+                    comunidade, _ = Community.objects.get_or_create(
+                        nome_comunidade=nome_comunidade,
                         municipio=municipio,
-                        defaults={
-                            "contato": contato,
-                            "comunidade": comunidade,
-                        },
+                    )
+                    comunidades_cache[chave_comunidade] = comunidade
+
+                comunidade = comunidades_cache[chave_comunidade]
+
+                familia, created = Family.objects.get_or_create(
+                    nome_titular=nome_titular,
+                    municipio=municipio,
+                    defaults={
+                        "contato": contato,
+                        "comunidade": comunidade,
+                    },
+                )
+
+                if created and familia.contato:
+                    senha_temporaria = secrets.token_urlsafe(8)
+
+                    agricultor = Agricultor.objects.create_user(
+                        username=familia.contato,
+                        password=senha_temporaria,
+                        familia=familia,
                     )
 
-                    if created3 and familia.contato:
-                        senha_temporaria = secrets.token_urlsafe(8)
-                        agricultor = Agricultor.objects.create_user(
-                            username=familia.contato,
-                            password=senha_temporaria,
-                            familia=familia,
-                        )
+                    agricultor.groups.add(grupo)
 
-                        grupo, _ = Group.objects.get_or_create(name="AGRICULTORES")
-                        agricultor.groups.add(grupo)
+                    ws.append(
+                        [
+                            familia.nome_titular,
+                            familia.contato,
+                            senha_temporaria,
+                        ]
+                    )
 
-                        ws.append(
-                            [familia.nome_titular, familia.contato, senha_temporaria]
-                        )
-
-            response = HttpResponse(
-                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        response = HttpResponse(
+            content_type=(
+                "application/vnd.openxmlformats-officedocument." "spreadsheetml.sheet"
             )
-            response["Content-Disposition"] = (
-                "attachment; filename=Credenciais_temporarias_agricultores.xlsx"
-            )
+        )
 
-            wb.save(response)
+        response["Content-Disposition"] = (
+            "attachment; filename=Credenciais_temporarias_agricultores.xlsx"
+        )
 
-            return response
-        return render(request, "seapac/familias/importardados.html", {"form": form})
+        wb.save(response)
+
+        return response
 
 
 @never_cache
