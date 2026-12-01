@@ -6,19 +6,6 @@
 
 <div class="controls-section">
 
-    <div class="control-group">
-        <i class="fas fa-filter"></i>
-        <label for="projectStatusFilter">Especialidade</label>
-        <form method="GET" class="filter-form">
-            <select id="projectStatusFilter" class="control-select" name="especialidade" onchange="this.form.submit()">
-                <option value="">Todas as especialidades</option>
-                <option value="agropecuária" {% if especialidade == 'agropecuária' %}selected{% endif %}>Agropecuária</option>
-                <option value="veterinário" {% if especialidade == 'veterinário' %}selected{% endif %}>Veterinário</option>
-                <option value="agronomia" {% if especialidade == 'agronomia' %}selected{% endif %}>Agronomia</option>
-            </select>
-        </form>
-    </div>
-
     <div class="search-group">
         <i class="fas fa-search"></i>
         <form action="" method="GET" class="search-form">

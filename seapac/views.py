@@ -25,6 +25,7 @@ from .forms import (
     TimelineEventEditForm,
     ImportarPlanilha,
 )
+from usuarios.models import Tecnico
 from usuarios.models import Agricultor
 from django.contrib.auth.models import Group
 from usuarios.decorators import group_required
@@ -151,7 +152,6 @@ LEVEL_CHOICES = [(1, "Inicial"), (2, "Intermediario"), (3, "Avancado")]
 @login_required
 @group_required("TECNICOS")
 def dashboard(request):
-    level = request.GET.get("nivel")
     query = request.GET.get("q")
     families = Family.objects.all()
     if query:
@@ -628,14 +628,11 @@ def delete_projects(request, pk):
 @login_required
 @group_required("TECNICOS")
 def list_tecs(request):
-    especialidade = request.GET.get("especialidade")
+    tecs = Tecnico.objects.all().order_by('username')
     query = request.GET.get("q")
 
-    tecs = Technician.objects.all()
-    if especialidade:
-        tecs = tecs.filter(especialidade=especialidade)
     if query:
-        tecs = tecs.filter(nome_tecnico__icontains=query)
+        tecs = tecs.filter(username=query)
 
     paginator = Paginator(tecs, 3)
     page_number = request.GET.get("page")
@@ -644,7 +641,6 @@ def list_tecs(request):
         "page_obj": page_obj,
         "tecs": page_obj,
         "objeto": "técnicos",
-        "especialidade": especialidade,
     }
     return render(request, "seapac/tecnicos/tecnicos.html", context)
 
