@@ -664,45 +664,13 @@ def create_tecs(request):
         {"form": form, "title": "Cadastrar Técnico"},
     )
 
-
 @never_cache
 @login_required
 @group_required("TECNICOS")
-def edit_tecs(request, pk):
-    tecs = get_object_or_404(Technician, pk=pk)
-
-    if request.method == "POST":
-        form = TechnicianEditForm(request.POST, instance=tecs)
-        if form.is_valid():
-            form.save()
-            return redirect("detail_tecs", pk=tecs.pk)
-    else:
-        form = TechnicianEditForm(instance=tecs)
-
-    return render(
-        request,
-        "seapac/tecnicos/tecnicos_form.html",
-        {"form": form, "tecs": tecs, "title": "Editar Técnico"},
-    )
-
-
-@never_cache
-@login_required
-@group_required("TECNICOS")
-def detail_tecs(request, pk):
-    tecs = get_object_or_404(Technician, pk=pk)
+def detail_tecs(request, id):
+    tecs = get_object_or_404(Tecnico, id=id)
     context = {"tecs": tecs}
     return render(request, "seapac/tecnicos/tecnicos_detail.html", context)
-
-
-@never_cache
-@login_required
-@group_required("TECNICOS")
-def delete_tecs(request, pk):
-    tecs = get_object_or_404(Technician, pk=pk)
-    tecs.delete()
-    messages.success(request, f"Técnico {tecs.nome_tecnico} excluído com sucesso!")
-    return redirect("list_tecs")
 
 
 # --------------CRUD SUBSISTEMAS (COMPLETO)--------------
