@@ -6,13 +6,6 @@
 
 <div class="controls-section">
 
-    <div class="search-group">
-        <i class="fas fa-search"></i>
-        <form action="" method="GET" class="search-form">
-            <input type="search" id="searchInput" name="q" value="{{ query|default:'' }}" placeholder="Buscar por nome..." class="search-input">
-        </form>
-    </div>
-
     {% if user.is_administrador %}
         <a href="{% url 'create_tecs' %}" class="btn btn-primary" id="addProjectBtn">
             <i class="fas fa-plus"></i> Cadastrar Técnicos
