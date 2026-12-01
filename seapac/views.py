@@ -260,18 +260,33 @@ class ImportarDadosExcel(LoginRequiredMixin, GroupRequireMixin, View):
 
             with transaction.atomic():
 
+                municipios_cache = {}
+                comunidades_cache = {}
+
                 for _, row in dataFrame.iterrows():
 
                     contato = normalizar_contato(row[campo_contato])
+                    nome_municipio = str(row[campo_municipio]).strip()
 
-                    municipio, created1 = Municipality.objects.get_or_create(
-                        nome=row[campo_municipio]
-                    )
+                    if nome_municipio not in municipios_cache:
+                        municipio, _ = Municipality.objects.get_or_create(
+                            nome=nome_municipio
+                        )
+                        municipios_cache[nome_municipio] = municipio
 
-                    comunidade, created2 = Community.objects.get_or_create(
-                        nome_comunidade=row["Comunidade"],
-                        municipio=municipio,
-                    )
+                    municipio = municipios_cache[nome_municipio]
+
+                    nome_comunidade = str(row["Comunidade"]).strip()
+                    chave_comunidade = (nome_comunidade, municipio.pk)
+
+                    if chave_comunidade not in comunidades_cache:
+                        comunidade, _ = Community.objects.get_or_create(
+                            nome_comunidade=nome_comunidade,
+                            municipio=municipio,
+                        )
+                        comunidades_cache[chave_comunidade] = comunidade
+
+                    comunidade = comunidades_cache[chave_comunidade]
 
                     familia, created3 = Family.objects.get_or_create(
                         nome_titular=row[campo_nome],
@@ -1073,9 +1088,9 @@ def new_subsystem_to_family(request, id, ano):
         subsystem_choice = request.POST.getlist("subsistemas")
 
         subsys_vinculados_ids = set(
-            FamilySubsystem.objects.filter(
-                family_renda=renda_ano
-            ).values_list("subsystem_id", flat=True)
+            FamilySubsystem.objects.filter(family_renda=renda_ano).values_list(
+                "subsystem_id", flat=True
+            )
         )
         subsys_selecionados_ids = set(map(int, subsystem_choice))
 
@@ -1085,7 +1100,7 @@ def new_subsystem_to_family(request, id, ano):
 
         FamilySubsystem.objects.filter(
             family_renda=renda_ano,
-            subsystem_id__in=subsys_vinculados_ids - subsys_selecionados_ids
+            subsystem_id__in=subsys_vinculados_ids - subsys_selecionados_ids,
         ).delete()
 
         return redirect("flow_list", id=family.id)
@@ -1105,7 +1120,7 @@ def new_subsystem_to_family(request, id, ano):
             "renda_ano": renda_ano,
             "subsystems": subsystems,
             "selected_ids": list(subsys_vinculados_ids),
-            "title": "Subsistemas"
+            "title": "Subsistemas",
         },
     )
 
