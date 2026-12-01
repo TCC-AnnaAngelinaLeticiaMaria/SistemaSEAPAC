@@ -1452,7 +1452,7 @@ def relatorio_family_pdf(request, id):
         },
     ).content.decode("utf-8")
 
-    css_path = finders.find("css/family_info_pdf.css")
+    css_path = finders.find("css/pdfs/family_info_pdf.css")
     pdf = HTML(string=html_txt, base_url=request.build_absolute_uri("/")).write_pdf(
         stylesheets=[CSS(filename=css_path)]
     )
