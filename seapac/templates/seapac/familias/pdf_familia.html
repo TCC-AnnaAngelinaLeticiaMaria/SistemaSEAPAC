@@ -7,7 +7,19 @@
     <link rel="stylesheet" href="{% static 'css/family_info_pdf.css' %}">
 </head>
 <body>
-    <h1 class='title'>{% block title %}{{ title }}{% endblock title %}{{family.get_nome_familia}}</h1>
+    <header>
+        <img id="logo-seapac-pdf" src="{{ logo_path }}" alt="logo-seapac" height="120px">
+        <div>
+            <h1>Linha do tempo da {{ family.get_nome_familia }}</h1>
+            <h2>Titular: {{ family.nome_titular }}</h2>
+            <div>
+                <p class="sub meta-dados-pdf">Gerado em {% now "d/m/Y" %} às {% now "H:i" %} por <em>{{ user.get_full_name|default:user.username }}</em></p>
+                <address class="meta-dados-pdf">
+                    E-mail: seapacsistema@gmail.com
+                </address>
+            </div>
+        </div>
+    </header>
     <div class="container-fluid">
         <div class="row">
             <div class="col-lg-8">

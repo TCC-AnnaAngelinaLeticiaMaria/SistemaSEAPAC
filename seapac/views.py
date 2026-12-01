@@ -1435,6 +1435,9 @@ def relatorio_family_pdf(request, id):
 
     grafico_comparativo = grafico_mix(anos, rendas_monetarias, totais_nao_monetarios)
 
+    logo_relativo = finders.find("img/logo-seapac.png")
+    logo_absoluto = Path(logo_relativo).resolve().as_uri()
+
     html_txt = render(
         request,
         "seapac/familias/pdf_familia.html",
@@ -1445,6 +1448,7 @@ def relatorio_family_pdf(request, id):
             "grafico_nao_monetario": grafico_nao_monetario,
             "grafico_comparativo": grafico_comparativo,
             "renda": len(family_renda),
+            "logo_path": logo_absoluto,
         },
     ).content.decode("utf-8")
 
