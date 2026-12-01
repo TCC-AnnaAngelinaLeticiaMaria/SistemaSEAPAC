@@ -46,63 +46,61 @@ def grafico_barrasVerticais(anos, valores, titulo, ylabel, cor="#6ab04c", prefix
 
 
 def grafico_mix(anos, valores_monetarios, valores_nao_monetarios):
-    fig, ax1 = plt.subplots(figsize=(7, 3.5))
+    fig, ax = plt.subplots(figsize=(7, 3.5))
 
     x = range(len(anos))
-    largura = 0.35
+    largura = 0.20
 
-    barras_monetarias = ax1.bar(
+    barras_monetarias = ax.bar(
         [i - largura / 2 for i in x],
         valores_monetarios,
         width=largura,
         color="#6ab04c",
-        label="Monetário",
+        label="Monetário (R$)",
     )
 
-    ax1.set_ylabel("Valor (R$)")
-    ax1.set_xlabel("Ano")
-
-    ax2 = ax1.twinx()
-
-    barras_nao_monetarias = ax2.bar(
+    barras_nao_monetarias = ax.bar(
         [i + largura / 2 for i in x],
         valores_nao_monetarios,
         width=largura,
         color="#4a7c59",
-        label="Não monetário",
+        label="Não monetário (quantidade)",
     )
 
-    ax2.set_ylabel("Quantidade")
+    ax.set_xlabel("Ano")
+    ax.set_ylabel("Valor numérico")
+    ax.set_xticks(list(x))
+    ax.set_xticklabels([str(ano) for ano in anos])
 
-    ax1.set_xticks(list(x))
-    ax1.set_xticklabels([str(ano) for ano in anos])
-    ax1.set_title(
-        "Valores monetários e não monetários por ano", fontsize=11, fontweight="bold"
+    ax.set_title(
+        "Valores monetários e não monetários por ano",
+        fontsize=11,
+        fontweight="bold",
     )
 
-    ax1.spines["top"].set_visible(False)
-    ax2.spines["top"].set_visible(False)
+    ax.legend(frameon=False, fontsize=8)
 
-    for barra, valor in zip(barras_monetarias, valores_monetarios):
-        ax1.annotate(
-            f"{valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."),
-            xy=(barra.get_x() + barra.get_width() / 2, barra.get_height()),
-            xytext=(-8, 3),
-            textcoords="offset points",
-            ha="center",
-            va="bottom",
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    for barras, valores in [
+        (barras_monetarias, valores_monetarios),
+        (barras_nao_monetarias, valores_nao_monetarios),
+    ]:
+        rotulos = [
+            f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+            for v in valores
+        ]
+
+        ax.bar_label(
+            barras,
+            labels=rotulos,
+            padding=3,
             fontsize=8,
         )
-
-    rotulos_nao_monetarios = [
-        f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-        for v in valores_nao_monetarios
-    ]
-    ax2.bar_label(
-        barras_nao_monetarias, labels=rotulos_nao_monetarios, padding=3, fontsize=8
-    )
 
     buffer = io.BytesIO()
     fig.savefig(buffer, format="png", dpi=150, bbox_inches="tight")
     plt.close(fig)
+
     return base64.b64encode(buffer.getvalue()).decode("utf-8")
